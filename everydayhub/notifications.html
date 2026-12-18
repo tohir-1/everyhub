@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications — EverydayHub</title>
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo"><span>✨</span> EverydayHub</div>
+      <a href="dashboard.html" class="sidebar-link"><span class="ico">🏠</span> <span data-i18n="dashboard">Dashboard</span></a>
+      <a href="tasks.html" class="sidebar-link"><span class="ico">✅</span> <span data-i18n="tasks">Vazifalar</span></a>
+      <a href="calendar.html" class="sidebar-link"><span class="ico">📅</span> <span data-i18n="calendar">Kalendar</span></a>
+      <a href="reminders.html" class="sidebar-link"><span class="ico">🔔</span> <span data-i18n="reminders">Eslatmalar</span></a>
+      <a href="notes.html" class="sidebar-link"><span class="ico">📝</span> <span data-i18n="notes">Qaydlar</span></a>
+      <a href="shopping.html" class="sidebar-link"><span class="ico">🛒</span> <span data-i18n="shopping">Xaridlar</span></a>
+      <a href="family.html" class="sidebar-link"><span class="ico">👨‍👩‍👧</span> <span data-i18n="family">Oila</span></a>
+      <a href="settings.html" class="sidebar-link"><span class="ico">⚙️</span> <span data-i18n="settings">Sozlamalar</span></a>
+      <div class="sidebar-footer">
+        <button class="btn btn-ghost btn-sm btn-block" data-action="logout">🚪 <span data-i18n="logout">Chiqish</span></button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="topbar">
+        <div style="display:flex;gap:12px;align-items:center">
+          <button class="btn btn-icon btn-ghost mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+          <h1 data-i18n="notifications">Bildirishnomalar</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-icon btn-ghost" data-action="toggle-theme">🌙</button>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+          <div>
+            <h3 style="margin-bottom:4px">Push Notifications</h3>
+            <p class="text-muted text-sm">Eslatmalar va muhim yangilanishlar haqida xabardor bo'ling.</p>
+          </div>
+          <button class="btn btn-primary" id="enable-push">Yoqish</button>
+        </div>
+      </div>
+
+      <div id="notif-list" class="task-list"></div>
+    </main>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="bottom-nav-link"><span class="ico">🏠</span><span>Home</span></a>
+    <a href="tasks.html" class="bottom-nav-link"><span class="ico">✅</span><span>Tasks</span></a>
+    <a href="notes.html" class="bottom-nav-link"><span class="ico">📝</span><span>Notes</span></a>
+    <a href="shopping.html" class="bottom-nav-link"><span class="ico">🛒</span><span>Shop</span></a>
+    <a href="settings.html" class="bottom-nav-link"><span class="ico">⚙️</span><span>More</span></a>
+  </nav>
+
+  <script type="module">
+    import './js/app.js';
+    import { auth } from './js/auth.js';
+    import { storage } from './js/utils/storage.js';
+    import { toast } from './js/utils/toast.js';
+    import { applyTranslations } from './js/i18n.js';
+
+    applyTranslations();
+    if (!auth.getCurrentUser()) location.href = 'login.html';
+
+    const listEl = document.getElementById('notif-list');
+    const notifs = storage.get('notifications', []);
+
+    if (!notifs.length) {
+      listEl.innerHTML = `<div class="empty-state"><span class="emoji">🔔</span><h3>Bildirishnomalar yo'q</h3><p>Hozircha yangi bildirishnomalar mavjud emas.</p></div>`;
+    } else {
+      listEl.innerHTML = notifs.map(n => `
+        <div class="task-item">
+          <div class="task-body">
+            <div class="task-title">${n.title}</div>
+            <div class="task-meta">${n.body}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('enable-push').onclick = async () => {
+      if (!('Notification' in window)) return toast('Brauzeringiz push notification qo\'llab-quvvatlamaydi', 'warning');
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted') {
+        toast('Push notifications yoqildi!', 'success');
+        new Notification('EverydayHub', { body: 'Bildirishnomalar muvaffaqiyatli yoqildi 🎉' });
+      } else {
+        toast('Ruxsat berilmadi', 'warning');
+      }
+    };
+  </script>
+  <script type="module">
+  import './js/app.js';
+  import { initNotificationsPage } from './js/notifications.js';
+  initNotificationsPage();
+</script>
+</body>
+</html>

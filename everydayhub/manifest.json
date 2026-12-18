@@ -1,0 +1,14 @@
+{
+  "name": "EverydayHub — Universal Daily Platform",
+  "short_name": "EverydayHub",
+  "description": "Butun kundalik hayotingiz bir joyda",
+  "start_url": "/dashboard.html",
+  "display": "standalone",
+  "background_color": "#0a0e1a",
+  "theme_color": "#6366f1",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "assets/images/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/images/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

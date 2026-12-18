@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — EverydayHub</title>
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo"><span>✨</span> EverydayHub</div>
+      <a href="dashboard.html" class="sidebar-link active"><span class="ico">🏠</span> <span data-i18n="dashboard">Dashboard</span></a>
+      <a href="tasks.html" class="sidebar-link"><span class="ico">✅</span> <span data-i18n="tasks">Vazifalar</span></a>
+      <a href="calendar.html" class="sidebar-link"><span class="ico">📅</span> <span data-i18n="calendar">Kalendar</span></a>
+      <a href="reminders.html" class="sidebar-link"><span class="ico">🔔</span> <span data-i18n="reminders">Eslatmalar</span></a>
+      <a href="notes.html" class="sidebar-link"><span class="ico">📝</span> <span data-i18n="notes">Qaydlar</span></a>
+      <a href="shopping.html" class="sidebar-link"><span class="ico">🛒</span> <span data-i18n="shopping">Xaridlar</span></a>
+      <a href="family.html" class="sidebar-link"><span class="ico">👨‍👩‍👧</span> <span data-i18n="family">Oila</span></a>
+      <a href="settings.html" class="sidebar-link"><span class="ico">⚙️</span> <span data-i18n="settings">Sozlamalar</span></a>
+      <div class="sidebar-footer">
+        <button class="btn btn-ghost btn-sm btn-block" data-action="logout">🚪 <span data-i18n="logout">Chiqish</span></button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="topbar">
+        <div style="display:flex;gap:12px;align-items:center">
+          <button class="btn btn-icon btn-ghost mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+          <div class="greeting">
+            <h1 id="greeting">Salom 👋</h1>
+            <span class="date" id="current-date"></span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <select class="select" data-lang-switcher style="width:auto;padding:8px 12px">
+            <option value="uz">🇺🇿 O'zbek</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="ru">🇷🇺 Русский</option>
+          </select>
+          <button class="btn btn-icon btn-ghost" data-action="toggle-theme">🌙</button>
+        </div>
+      </div>
+
+      <div class="dashboard-stats">
+        <div class="stat-card">
+          <span class="stat-icon">✅</span>
+          <div class="stat-value" id="stat-today">0</div>
+          <div class="stat-label" data-i18n="today_tasks">Bugungi vazifalar</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">🏆</span>
+          <div class="stat-value" id="stat-done">0</div>
+          <div class="stat-label" data-i18n="completed">Bajarilgan</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">📝</span>
+          <div class="stat-value" id="stat-notes">0</div>
+          <div class="stat-label" data-i18n="notes">Qaydlar</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">🛒</span>
+          <div class="stat-value" id="stat-shopping">0</div>
+          <div class="stat-label" data-i18n="shopping">Xaridlar</div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" data-i18n="today_tasks">Bugungi vazifalar</div>
+            <a href="tasks.html" class="btn btn-sm btn-ghost">→</a>
+          </div>
+          <div id="dash-tasks" class="task-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" data-i18n="upcoming">Kelgusi eslatmalar</div>
+            <a href="reminders.html" class="btn btn-sm btn-ghost">→</a>
+          </div>
+          <div id="dash-reminders" class="task-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" data-i18n="recent_notes">Oxirgi qaydlar</div>
+            <a href="notes.html" class="btn btn-sm btn-ghost">→</a>
+          </div>
+          <div id="dash-notes" class="task-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" data-i18n="shopping_list">Xarid ro'yxati</div>
+            <a href="shopping.html" class="btn btn-sm btn-ghost">→</a>
+          </div>
+          <div id="dash-shopping" class="task-list"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="bottom-nav-link active"><span class="ico">🏠</span><span>Home</span></a>
+    <a href="tasks.html" class="bottom-nav-link"><span class="ico">✅</span><span>Tasks</span></a>
+    <a href="notes.html" class="bottom-nav-link"><span class="ico">📝</span><span>Notes</span></a>
+    <a href="shopping.html" class="bottom-nav-link"><span class="ico">🛒</span><span>Shop</span></a>
+    <a href="settings.html" class="bottom-nav-link"><span class="ico">⚙️</span><span>More</span></a>
+  </nav>
+
+  <script type="module">
+    import './js/app.js';
+    import { auth } from './js/auth.js';
+    import { data } from './js/dashboard.js';
+    import { t, applyTranslations, getLang } from './js/i18n.js';
+    import { formatDate, formatDateTime, isToday } from './js/utils/date.js';
+
+    applyTranslations();
+    const user = auth.getCurrentUser();
+    if (!user) location.href = 'login.html';
+
+    document.querySelector('[data-lang-switcher]').value = getLang();
+
+    document.getElementById('greeting').textContent = `${t('hello')}, ${user.name} 👋`;
+    document.getElementById('current-date').textContent = formatDate(new Date(), getLang());
+
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+    // Stats
+    const tasks = data.getTasks();
+    const notes = data.getNotes();
+    const shopping = data.getShopping();
+    const reminders = data.getReminders();
+
+    document.getElementById('stat-today').textContent = tasks.filter(x => isToday(x.dueDate) && x.status !== 'done').length;
+    document.getElementById('stat-done').textContent = tasks.filter(x => x.status === 'done').length;
+    document.getElementById('stat-notes').textContent = notes.length;
+    document.getElementById('stat-shopping').textContent = shopping.length;
+
+    // Tasks
+    const taskBox = document.getElementById('dash-tasks');
+    const upcomingTasks = tasks.filter(x => x.status !== 'done').slice(0, 5);
+    taskBox.innerHTML = upcomingTasks.length
+      ? upcomingTasks.map(x => `
+          <div class="task-item">
+            <div class="task-checkbox"></div>
+            <div class="task-body">
+              <div class="task-title">${esc(x.title)}</div>
+              <div class="task-meta">
+                <span class="badge ${x.priority}">${t(x.priority)}</span>
+                ${x.dueDate ? `<span class="badge">📅 ${formatDate(x.dueDate, getLang())}</span>` : ''}
+              </div>
+            </div>
+          </div>`).join('')
+      : `<div class="empty-state"><span class="emoji">🎉</span><p>${t('empty_tasks')}</p></div>`;
+
+    // Reminders
+    const remBox = document.getElementById('dash-reminders');
+    const upcomingReminders = reminders.filter(r => !r.done).slice(0, 5);
+    remBox.innerHTML = upcomingReminders.length
+      ? upcomingReminders.map(r => `
+          <div class="task-item">
+            <div class="task-body">
+              <div class="task-title">${esc(r.title)}</div>
+              <div class="task-meta"><span class="badge">🕐 ${formatDateTime(r.datetime, getLang())}</span></div>
+            </div>
+          </div>`).join('')
+      : `<div class="empty-state"><span class="emoji">🔔</span><p>${t('empty_reminders')}</p></div>`;
+
+    // Notes
+    const noteBox = document.getElementById('dash-notes');
+    noteBox.innerHTML = notes.length
+      ? notes.slice(0, 4).map(n => `
+          <div class="task-item" style="border-left:4px solid ${n.color}">
+            <div class="task-body">
+              <div class="task-title">${esc(n.title)}</div>
+              <div class="task-meta">${esc((n.content || '').slice(0, 60))}${(n.content || '').length > 60 ? '...' : ''}</div>
+            </div>
+          </div>`).join('')
+      : `<div class="empty-state"><span class="emoji">📝</span><p>${t('empty_notes')}</p></div>`;
+
+    // Shopping
+    const shopBox = document.getElementById('dash-shopping');
+    shopBox.innerHTML = shopping.length
+      ? shopping.slice(0, 5).map(s => `
+          <div class="task-item ${s.bought ? 'done' : ''}">
+            <div class="task-checkbox ${s.bought ? 'checked' : ''}">${s.bought ? '✓' : ''}</div>
+            <div class="task-body">
+              <div class="task-title">${esc(s.name)}</div>
+              <div class="task-meta"><span class="badge">${s.quantity} ${t('items')}</span></div>
+            </div>
+          </div>`).join('')
+      : `<div class="empty-state"><span class="emoji">🛒</span><p>${t('empty_shopping')}</p></div>`;
+  </script>
+  <script type="module">
+  import './js/app.js';
+  import { initDashboardPage } from './js/dashboard-page.js';
+  initDashboardPage();
+</script>
+</body>
+</html>

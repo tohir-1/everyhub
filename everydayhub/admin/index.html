@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — EverydayHub</title>
+  <link rel="stylesheet" href="../css/themes.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo"><span>🛡️</span> Admin</div>
+      <a href="index.html" class="sidebar-link active"><span class="ico">📊</span> Dashboard</a>
+      <a href="users.html" class="sidebar-link"><span class="ico">👥</span> Foydalanuvchilar</a>
+      <a href="content.html" class="sidebar-link"><span class="ico">📝</span> Kontent</a>
+      <a href="settings.html" class="sidebar-link"><span class="ico">⚙️</span> Sozlamalar</a>
+      <div class="sidebar-footer">
+        <a href="../dashboard.html" class="btn btn-ghost btn-sm btn-block">← Foydalanuvchi paneli</a>
+        <button class="btn btn-ghost btn-sm btn-block mt-2" data-action="logout">🚪 Chiqish</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="topbar">
+        <div style="display:flex;gap:12px;align-items:center">
+          <button class="btn btn-icon btn-ghost mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+          <h1>Admin Dashboard <span class="admin-badge">Admin</span></h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-icon btn-ghost" data-action="toggle-theme">🌙</button>
+        </div>
+      </div>
+
+      <div class="grid grid-4 mb-4">
+        <div class="stat-card">
+          <span class="stat-icon">👥</span>
+          <div class="stat-value" id="total-users">0</div>
+          <div class="stat-label">Jami foydalanuvchilar</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">🆕</span>
+          <div class="stat-value" id="new-users">0</div>
+          <div class="stat-label">Bugun yangi</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">✅</span>
+          <div class="stat-value" id="total-tasks">0</div>
+          <div class="stat-label">Jami vazifalar</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">📝</span>
+          <div class="stat-value" id="total-notes">0</div>
+          <div class="stat-label">Jami qaydlar</div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-title">Tizim holati</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between">
+              <span>Demo rejim</span>
+              <span class="badge done">Faol</span>
+            </div>
+            <div style="display:flex;justify-content:space-between">
+              <span>LocalStorage</span>
+              <span class="badge done">Ishlaydi</span>
+            </div>
+            <div style="display:flex;justify-content:space-between">
+              <span>Supabase</span>
+              <span class="badge">Sozlanmagan</span>
+            </div>
+            <div style="display:flex;justify-content:space-between">
+              <span>PWA</span>
+              <span class="badge done">Faol</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">So'nggi faoliyat</div>
+          <div class="activity-item">
+            <span class="activity-icon">👤</span>
+            <div class="activity-text">Yangi foydalanuvchi ro'yxatdan o'tdi</div>
+          </div>
+          <div class="activity-item">
+            <span class="activity-icon">✅</span>
+            <div class="activity-text">Vazifa yaratildi</div>
+          </div>
+          <div class="activity-item">
+            <span class="activity-icon">📝</span>
+            <div class="activity-text">Qayd qo'shildi</div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import '../js/app.js';
+    import { storage } from '../js/utils/storage.js';
+    import { applyTranslations } from '../js/i18n.js';
+
+    applyTranslations();
+
+    const users = storage.get('users', {});
+    const userList = Object.values(users);
+    document.getElementById('total-users').textContent = userList.length;
+
+    const today = new Date().toDateString();
+    document.getElementById('new-users').textContent = userList.filter(u =>
+      new Date(u.createdAt).toDateString() === today
+    ).length;
+
+    document.getElementById('total-tasks').textContent = storage.get('tasks', []).length;
+    document.getElementById('total-notes').textContent = storage.get('notes', []).length;
+  </script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Settings — EverydayHub</title>
+  <link rel="stylesheet" href="../css/themes.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo"><span>🛡️</span> Admin</div>
+      <a href="index.html" class="sidebar-link"><span class="ico">📊</span> Dashboard</a>
+      <a href="users.html" class="sidebar-link"><span class="ico">👥</span> Foydalanuvchilar</a>
+      <a href="content.html" class="sidebar-link"><span class="ico">📝</span> Kontent</a>
+      <a href="settings.html" class="sidebar-link active"><span class="ico">⚙️</span> Sozlamalar</a>
+      <div class="sidebar-footer">
+        <a href="../dashboard.html" class="btn btn-ghost btn-sm btn-block">← Foydalanuvchi paneli</a>
+        <button class="btn btn-ghost btn-sm btn-block mt-2" data-action="logout">🚪 Chiqish</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="topbar">
+        <div style="display:flex;gap:12px;align-items:center">
+          <button class="btn btn-icon btn-ghost mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+          <h1>Tizim sozlamalari</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-icon btn-ghost" data-action="toggle-theme">🌙</button>
+        </div>
+      </div>
+
+      <div class="card" style="max-width:600px">
+        <div class="card-title">Platforma ma'lumotlari</div>
+
+        <div class="form-group mb-3">
+          <label class="label">Platforma nomi</label>
+          <input type="text" class="input" value="EverydayHub" readonly>
+        </div>
+
+        <div class="form-group mb-3">
+          <label class="label">Versiya</label>
+          <input type="text" class="input" value="1.0.0" readonly>
+        </div>
+
+        <div class="form-group mb-3">
+          <label class="label">Rejim</label>
+          <input type="text" class="input" value="Demo (LocalStorage)" readonly>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="card-title">Supabase integratsiyasi</div>
+
+        <div class="form-group mb-3">
+          <label class="label">Supabase URL</label>
+          <input type="text" id="sb-url" class="input" placeholder="https://xxx.supabase.co">
+        </div>
+
+        <div class="form-group mb-3">
+          <label class="label">Supabase Anon Key</label>
+          <input type="text" id="sb-key" class="input" placeholder="eyJhbGci...">
+        </div>
+
+        <button class="btn btn-primary" id="save-cfg">Saqlash</button>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import '../js/app.js';
+    import { toast } from '../js/utils/toast.js';
+    import { applyTranslations } from '../js/i18n.js';
+
+    applyTranslations();
+
+    document.getElementById('sb-url').value = localStorage.getItem('eh_supabase_url') || '';
+    document.getElementById('sb-key').value = localStorage.getItem('eh_supabase_key') || '';
+
+    document.getElementById('save-cfg').onclick = () => {
+      localStorage.setItem('eh_supabase_url', document.getElementById('sb-url').value.trim());
+      localStorage.setItem('eh_supabase_key', document.getElementById('sb-key').value.trim());
+      toast('Saqlandi! Sahifani yangilang.', 'success');
+    };
+  </script>
+</body>
+</html>

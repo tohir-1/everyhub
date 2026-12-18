@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Family — EverydayHub</title>
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo"><span>✨</span> EverydayHub</div>
+      <a href="dashboard.html" class="sidebar-link"><span class="ico">🏠</span> <span data-i18n="dashboard">Dashboard</span></a>
+      <a href="tasks.html" class="sidebar-link"><span class="ico">✅</span> <span data-i18n="tasks">Vazifalar</span></a>
+      <a href="calendar.html" class="sidebar-link"><span class="ico">📅</span> <span data-i18n="calendar">Kalendar</span></a>
+      <a href="reminders.html" class="sidebar-link"><span class="ico">🔔</span> <span data-i18n="reminders">Eslatmalar</span></a>
+      <a href="notes.html" class="sidebar-link"><span class="ico">📝</span> <span data-i18n="notes">Qaydlar</span></a>
+      <a href="shopping.html" class="sidebar-link"><span class="ico">🛒</span> <span data-i18n="shopping">Xaridlar</span></a>
+      <a href="family.html" class="sidebar-link active"><span class="ico">👨‍👩‍👧</span> <span data-i18n="family">Oila</span></a>
+      <a href="settings.html" class="sidebar-link"><span class="ico">⚙️</span> <span data-i18n="settings">Sozlamalar</span></a>
+      <div class="sidebar-footer">
+        <button class="btn btn-ghost btn-sm btn-block" data-action="logout">🚪 <span data-i18n="logout">Chiqish</span></button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="topbar">
+        <div style="display:flex;gap:12px;align-items:center">
+          <button class="btn btn-icon btn-ghost mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+          <h1 data-i18n="family">Oila</h1>
+        </div>
+        <div class="topbar-actions">
+          <select class="select" data-lang-switcher style="width:auto">
+            <option value="uz">🇺🇿</option>
+            <option value="en">🇬🇧</option>
+            <option value="ru">🇷🇺</option>
+          </select>
+          <button class="btn btn-icon btn-ghost" data-action="toggle-theme">🌙</button>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-title">Oila yoki guruh yarating</div>
+        <p class="text-muted mb-4">Oila a'zolari bilan umumiy vazifalar, kalendar va ro'yxatlarni boshqaring.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <input type="text" id="family-name" class="input" placeholder="Oila nomi (masalan: Mening oilam)" style="flex:1;min-width:200px">
+          <button class="btn btn-primary" id="create-btn">Yaratish</button>
+        </div>
+      </div>
+
+      <div id="families-list"></div>
+    </main>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="bottom-nav-link"><span class="ico">🏠</span><span>Home</span></a>
+    <a href="tasks.html" class="bottom-nav-link"><span class="ico">✅</span><span>Tasks</span></a>
+    <a href="notes.html" class="bottom-nav-link"><span class="ico">📝</span><span>Notes</span></a>
+    <a href="shopping.html" class="bottom-nav-link"><span class="ico">🛒</span><span>Shop</span></a>
+    <a href="settings.html" class="bottom-nav-link"><span class="ico">⚙️</span><span>More</span></a>
+  </nav>
+
+  <script type="module">
+    import './js/app.js';
+    import { auth } from './js/auth.js';
+    import { storage } from './js/utils/storage.js';
+    import { toast } from './js/utils/toast.js';
+    import { t, applyTranslations, getLang } from './js/i18n.js';
+
+    applyTranslations();
+    const user = auth.getCurrentUser();
+    if (!user) location.href = 'login.html';
+    document.querySelector('[data-lang-switcher]').value = getLang();
+
+    const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const KEY = 'families';
+    const listEl = document.getElementById('families-list');
+
+    function getFamilies() { return storage.get(KEY, []); }
+    function saveFamilies(list) { storage.set(KEY, list); }
+
+    function render() {
+      const families = getFamilies();
+      if (!families.length) {
+        listEl.innerHTML = `<div class="empty-state"><span class="emoji">👨‍👩‍👧</span><h3>Hali oilalar yo'q</h3><p>Yuqoridagi forma orqali birinchi oilani yarating.</p></div>`;
+        return;
+      }
+      listEl.innerHTML = families.map(f => `
+        <div class="card mb-3" data-id="${f.id}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <div>
+              <h3 style="margin-bottom:4px">${esc(f.name)}</h3>
+              <div class="text-muted text-sm">${f.members.length} a'zo · Yaratilgan: ${new Date(f.createdAt).toLocaleDateString()}</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-sm btn-ghost" data-copy>🔗 Havola</button>
+              <button class="btn btn-sm btn-danger" data-delete>🗑️</button>
+            </div>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+            ${f.members.map(m => `<div class="avatar avatar-sm" title="${esc(m)}">${esc(m[0].toUpperCase())}</div>`).join('')}
+            <button class="btn btn-sm btn-ghost" data-add-member>+ A'zo</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('create-btn').onclick = () => {
+      const name = document.getElementById('family-name').value.trim();
+      if (!name) return toast('Nom kiriting', 'warning');
+      const list = getFamilies();
+      list.push({
+        id: storage.uid(),
+        name,
+        members: [user.name],
+        createdAt: new Date().toISOString(),
+        owner: user.email,
+      });
+      saveFamilies(list);
+      document.getElementById('family-name').value = '';
+      toast('Oila yaratildi!', 'success');
+      render();
+    };
+
+    listEl.onclick = e => {
+      const card = e.target.closest('[data-id]');
+      if (!card) return;
+      const id = card.dataset.id;
+
+      if (e.target.closest('[data-copy]')) {
+        const link = `${location.origin}/family.html?invite=${id}`;
+        navigator.clipboard?.writeText(link);
+        toast('Taklif havolasi nusxalandi: ' + link, 'success', 4000);
+      } else if (e.target.closest('[data-add-member]')) {
+        const name = prompt('A\'zo ismini kiriting:');
+        if (!name) return;
+        const list = getFamilies();
+        const fam = list.find(f => f.id === id);
+        if (fam) { fam.members.push(name.trim()); saveFamilies(list); render(); toast('A\'zo qo\'shildi', 'success'); }
+      } else if (e.target.closest('[data-delete]')) {
+        if (confirm(t('confirm_delete'))) {
+          saveFamilies(getFamilies().filter(f => f.id !== id));
+          toast('O\'chirildi', 'info');
+          render();
+        }
+      }
+    };
+
+    render();
+  </script>
+  <script type="module">
+  import './js/app.js';
+  import { initFamilyPage } from './js/family.js';
+  initFamilyPage();
+</script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping — EverydayHub</title>
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo"><span>✨</span> EverydayHub</div>
+      <a href="dashboard.html" class="sidebar-link"><span class="ico">🏠</span> <span data-i18n="dashboard">Dashboard</span></a>
+      <a href="tasks.html" class="sidebar-link"><span class="ico">✅</span> <span data-i18n="tasks">Vazifalar</span></a>
+      <a href="calendar.html" class="sidebar-link"><span class="ico">📅</span> <span data-i18n="calendar">Kalendar</span></a>
+      <a href="reminders.html" class="sidebar-link"><span class="ico">🔔</span> <span data-i18n="reminders">Eslatmalar</span></a>
+      <a href="notes.html" class="sidebar-link"><span class="ico">📝</span> <span data-i18n="notes">Qaydlar</span></a>
+      <a href="shopping.html" class="sidebar-link active"><span class="ico">🛒</span> <span data-i18n="shopping">Xaridlar</span></a>
+      <a href="family.html" class="sidebar-link"><span class="ico">👨‍👩‍👧</span> <span data-i18n="family">Oila</span></a>
+      <a href="settings.html" class="sidebar-link"><span class="ico">⚙️</span> <span data-i18n="settings">Sozlamalar</span></a>
+      <div class="sidebar-footer">
+        <button class="btn btn-ghost btn-sm btn-block" data-action="logout">🚪 <span data-i18n="logout">Chiqish</span></button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="topbar">
+        <div style="display:flex;gap:12px;align-items:center">
+          <button class="btn btn-icon btn-ghost mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+          <h1 data-i18n="shopping">Xaridlar</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" id="add-btn">+ <span data-i18n="add_item">Mahsulot qo'shish</span></button>
+          <select class="select" data-lang-switcher style="width:auto">
+            <option value="uz">🇺🇿</option>
+            <option value="en">🇬🇧</option>
+            <option value="ru">🇷🇺</option>
+          </select>
+          <button class="btn btn-icon btn-ghost" data-action="toggle-theme">🌙</button>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px">
+          <div>
+            <div class="card-title">Umumiy xarajat</div>
+            <div style="font-size:28px;font-weight:800" id="total-cost">0 so'm</div>
+          </div>
+          <div>
+            <div class="card-title">Sotib olindi</div>
+            <div style="font-size:28px;font-weight:800" id="bought-count">0 / 0</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="shopping-list" class="task-list"></div>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="item-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Mahsulot qo'shish</h3>
+        <button class="modal-close" data-close-modal>×</button>
+      </div>
+      <form id="item-form" class="modal-body">
+        <div class="form-group">
+          <label class="label">Nomi</label>
+          <input type="text" id="item-name" class="input" required>
+        </div>
+        <div class="form-group">
+          <label class="label" data-i18n="quantity">Miqdor</label>
+          <input type="number" id="item-qty" class="input" value="1" min="1">
+        </div>
+        <div class="form-group">
+          <label class="label" data-i18n="price">Narx</label>
+          <input type="number" id="item-price" class="input" value="0" min="0">
+        </div>
+        <div class="form-group">
+          <label class="label" data-i18n="category">Kategoriya</label>
+          <select id="item-category" class="select">
+            <option value="food">Oziq-ovqat</option>
+            <option value="clothes">Kiyim</option>
+            <option value="tech">Texnika</option>
+            <option value="home">Uy-ro'zg'or</option>
+            <option value="other">Boshqa</option>
+          </select>
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal data-i18n="cancel">Bekor qilish</button>
+        <button class="btn btn-primary" id="save-item" data-i18n="save">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="bottom-nav-link"><span class="ico">🏠</span><span>Home</span></a>
+    <a href="tasks.html" class="bottom-nav-link"><span class="ico">✅</span><span>Tasks</span></a>
+    <a href="notes.html" class="bottom-nav-link"><span class="ico">📝</span><span>Notes</span></a>
+    <a href="shopping.html" class="bottom-nav-link active"><span class="ico">🛒</span><span>Shop</span></a>
+    <a href="settings.html" class="bottom-nav-link"><span class="ico">⚙️</span><span>More</span></a>
+  </nav>
+
+  <script type="module">
+    import './js/app.js';
+    import { auth } from './js/auth.js';
+    import { data } from './js/dashboard.js';
+    import { toast } from './js/utils/toast.js';
+    import { t, applyTranslations, getLang } from './js/i18n.js';
+
+    applyTranslations();
+    if (!auth.getCurrentUser()) location.href = 'login.html';
+    document.querySelector('[data-lang-switcher]').value = getLang();
+
+    const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const listEl = document.getElementById('shopping-list');
+    const modal = document.getElementById('item-modal');
+
+    function render() {
+      const items = data.getShopping();
+      const total = items.reduce((sum, x) => sum + (Number(x.price) * Number(x.quantity)), 0);
+      const bought = items.filter(x => x.bought).length;
+
+      document.getElementById('total-cost').textContent = total.toLocaleString() + ' so\'m';
+      document.getElementById('bought-count').textContent = `${bought} / ${items.length}`;
+
+      if (!items.length) {
+        listEl.innerHTML = `<div class="empty-state"><span class="emoji">🛒</span><h3>${t('no_data')}</h3><p>${t('empty_shopping')}</p></div>`;
+        return;
+      }
+
+      const catNames = { food: 'Oziq-ovqat', clothes: 'Kiyim', tech: 'Texnika', home: 'Uy-ro\'zg\'or', other: 'Boshqa' };
+
+      listEl.innerHTML = items.map(x => `
+        <div class="task-item ${x.bought ? 'done' : ''}" data-id="${x.id}">
+          <div class="task-checkbox ${x.bought ? 'checked' : ''}" data-toggle>${x.bought ? '✓' : ''}</div>
+          <div class="task-body">
+            <div class="task-title">${esc(x.name)}</div>
+            <div class="task-meta">
+              <span class="badge">${x.quantity} ta</span>
+              ${x.price ? `<span class="badge">💰 ${Number(x.price).toLocaleString()} so'm</span>` : ''}
+              <span class="badge">${catNames[x.category] || x.category}</span>
+            </div>
+          </div>
+          <div class="task-actions">
+            <button class="btn btn-icon btn-ghost btn-sm" data-delete>🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('add-btn').onclick = () => modal.classList.add('open');
+    document.querySelectorAll('[data-close-modal]').forEach(b => b.onclick = () => modal.classList.remove('open'));
+    modal.onclick = e => { if (e.target === modal) modal.classList.remove('open'); };
+
+    document.getElementById('save-item').onclick = () => {
+      const name = document.getElementById('item-name').value.trim();
+      if (!name) return toast('Nom kiriting', 'warning');
+      data.addItem({
+        name,
+        quantity: Number(document.getElementById('item-qty').value) || 1,
+        price: Number(document.getElementById('item-price').value) || 0,
+        category: document.getElementById('item-category').value,
+      });
+      document.getElementById('item-form').reset();
+      document.getElementById('item-qty').value = 1;
+      document.getElementById('item-price').value = 0;
+      modal.classList.remove('open');
+      toast(t('created'), 'success');
+      render();
+    };
+
+    listEl.onclick = e => {
+      const item = e.target.closest('[data-id]');
+      if (!item) return;
+      const id = item.dataset.id;
+      if (e.target.closest('[data-toggle]')) {
+        data.toggleItem(id);
+        render();
+      } else if (e.target.closest('[data-delete]')) {
+        if (confirm(t('confirm_delete'))) {
+          data.deleteItem(id);
+          toast(t('deleted'), 'info');
+          render();
+        }
+      }
+    };
+
+    render();
+  </script>
+  <script type="module">
+  import './js/app.js';
+  import { initShoppingPage } from './js/shopping.js';
+  initShoppingPage();
+</script>
+</body>
+</html>

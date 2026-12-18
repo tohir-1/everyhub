@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Users — EverydayHub</title>
+  <link rel="stylesheet" href="../css/themes.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo"><span>🛡️</span> Admin</div>
+      <a href="index.html" class="sidebar-link"><span class="ico">📊</span> Dashboard</a>
+      <a href="users.html" class="sidebar-link active"><span class="ico">👥</span> Foydalanuvchilar</a>
+      <a href="content.html" class="sidebar-link"><span class="ico">📝</span> Kontent</a>
+      <a href="settings.html" class="sidebar-link"><span class="ico">⚙️</span> Sozlamalar</a>
+      <div class="sidebar-footer">
+        <a href="../dashboard.html" class="btn btn-ghost btn-sm btn-block">← Foydalanuvchi paneli</a>
+        <button class="btn btn-ghost btn-sm btn-block mt-2" data-action="logout">🚪 Chiqish</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="topbar">
+        <div style="display:flex;gap:12px;align-items:center">
+          <button class="btn btn-icon btn-ghost mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+          <h1>Foydalanuvchilar</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-icon btn-ghost" data-action="toggle-theme">🌙</button>
+        </div>
+      </div>
+
+      <div class="search-bar mb-4">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search" class="input" placeholder="Ism yoki email bo'yicha qidirish...">
+      </div>
+
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Ism</th>
+              <th>Email</th>
+              <th>Rol</th>
+              <th>Ro'yxatdan o'tgan</th>
+              <th>Amallar</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import '../js/app.js';
+    import { storage } from '../js/utils/storage.js';
+    import { toast } from '../js/utils/toast.js';
+    import { applyTranslations } from '../js/i18n.js';
+
+    applyTranslations();
+
+    const esc = s => String(s || '').replace(/[&<>"]/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'
+    }[c]));
+
+    const tbody = document.getElementById('users-tbody');
+
+    function render(q = '') {
+      const users = Object.values(storage.get('users', {}));
+      const filtered = q
+        ? users.filter(u =>
+            u.name.toLowerCase().includes(q) ||
+            u.email.toLowerCase().includes(q))
+        : users;
+
+      if (!filtered.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="text-center text-muted" style="padding:40px">
+              Foydalanuvchilar topilmadi
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(u => `
+        <tr>
+          <td><strong>${esc(u.name)}</strong></td>
+          <td>${esc(u.email)}</td>
+          <td><span class="badge ${u.role === 'admin' ? 'high' : ''}">${esc(u.role || 'user')}</span></td>
+          <td>${new Date(u.createdAt).toLocaleDateString()}</td>
+          <td>
+            <button class="btn btn-icon btn-ghost btn-sm" data-block="${esc(u.email)}" title="Bloklash">🚫</button>
+            <button class="btn btn-icon btn-ghost btn-sm" data-delete="${esc(u.email)}" title="O'chirish">🗑️</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('search').addEventListener('input', e =>
+      render(e.target.value.toLowerCase().trim())
+    );
+
+    tbody.onclick = e => {
+      const blockBtn = e.target.closest('[data-block]');
+      const delBtn = e.target.closest('[data-delete]');
+
+      if (blockBtn) {
+        if (confirm('Foydalanuvchini bloklaysizmi?')) {
+          toast('Bloklash demo rejimda mavjud emas', 'info');
+        }
+      }
+
+      if (delBtn) {
+        const email = delBtn.dataset.delete;
+        if (confirm(`"${email}" ni o'chirmoqchimisiz?`)) {
+          const users = storage.get('users', {});
+          delete users[email];
+          storage.set('users', users);
+          toast('Foydalanuvchi o\'chirildi', 'success');
+          render(document.getElementById('search').value.toLowerCase().trim());
+        }
+      }
+    };
+
+    render();
+  </script>
+</body>
+</html>

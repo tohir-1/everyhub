@@ -1,0 +1,117 @@
+/* ============================================
+   EverydayHub — Dashboard Specific
+   ============================================ */
+
+/* Greeting */
+.greeting {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.greeting h1 {
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 800;
+}
+.greeting .date {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Dashboard widget grid */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 16px;
+}
+.dashboard-widget {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  transition: all var(--t-fast);
+  min-height: 160px;
+}
+.dashboard-widget:hover {
+  border-color: var(--accent);
+}
+.dashboard-widget.col-3 { grid-column: span 3; }
+.dashboard-widget.col-4 { grid-column: span 4; }
+.dashboard-widget.col-6 { grid-column: span 6; }
+.dashboard-widget.col-8 { grid-column: span 8; }
+.dashboard-widget.col-12 { grid-column: span 12; }
+
+@media (max-width: 1024px) {
+  .dashboard-widget.col-3,
+  .dashboard-widget.col-4 { grid-column: span 6; }
+  .dashboard-widget.col-6,
+  .dashboard-widget.col-8 { grid-column: span 12; }
+}
+@media (max-width: 640px) {
+  .dashboard-widget {
+    grid-column: span 12 !important;
+  }
+}
+
+/* Quick action buttons */
+.quick-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.quick-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  transition: all var(--t-fast);
+}
+.quick-action:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+
+/* Task list container */
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Stat grid in dashboard */
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+/* Recent activity */
+.activity-item {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.activity-item:last-child { border-bottom: none; }
+.activity-item .activity-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.activity-item .activity-text {
+  flex: 1;
+  color: var(--text-muted);
+}
+.activity-item .activity-time {
+  font-size: 11px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}

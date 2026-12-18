@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendar — EverydayHub</title>
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <style>
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-day-header { text-align: center; font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; padding: 8px 0; }
+    .cal-day {
+      aspect-ratio: 1; background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px; cursor: pointer; position: relative;
+      transition: all .15s; display: flex; flex-direction: column;
+    }
+    .cal-day:hover { border-color: var(--accent); background: var(--bg-hover); }
+    .cal-day.today { border-color: var(--accent); background: var(--accent-soft); }
+    .cal-day.other-month { opacity: .35; }
+    .cal-day .num { font-weight: 700; font-size: 14px; }
+    .cal-day .dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; margin-top: auto; }
+    .cal-day .dots { display: flex; gap: 2px; margin-top: auto; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo"><span>✨</span> EverydayHub</div>
+      <a href="dashboard.html" class="sidebar-link"><span class="ico">🏠</span> <span data-i18n="dashboard">Dashboard</span></a>
+      <a href="tasks.html" class="sidebar-link"><span class="ico">✅</span> <span data-i18n="tasks">Vazifalar</span></a>
+      <a href="calendar.html" class="sidebar-link active"><span class="ico">📅</span> <span data-i18n="calendar">Kalendar</span></a>
+      <a href="reminders.html" class="sidebar-link"><span class="ico">🔔</span> <span data-i18n="reminders">Eslatmalar</span></a>
+      <a href="notes.html" class="sidebar-link"><span class="ico">📝</span> <span data-i18n="notes">Qaydlar</span></a>
+      <a href="shopping.html" class="sidebar-link"><span class="ico">🛒</span> <span data-i18n="shopping">Xaridlar</span></a>
+      <a href="family.html" class="sidebar-link"><span class="ico">👨‍👩‍👧</span> <span data-i18n="family">Oila</span></a>
+      <a href="settings.html" class="sidebar-link"><span class="ico">⚙️</span> <span data-i18n="settings">Sozlamalar</span></a>
+      <div class="sidebar-footer">
+        <button class="btn btn-ghost btn-sm btn-block" data-action="logout">🚪 <span data-i18n="logout">Chiqish</span></button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="topbar">
+        <div style="display:flex;gap:12px;align-items:center">
+          <button class="btn btn-icon btn-ghost mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+          <h1 data-i18n="calendar">Kalendar</h1>
+        </div>
+        <div class="topbar-actions">
+          <select class="select" data-lang-switcher style="width:auto">
+            <option value="uz">🇺🇿</option>
+            <option value="en">🇬🇧</option>
+            <option value="ru">🇷🇺</option>
+          </select>
+          <button class="btn btn-icon btn-ghost" data-action="toggle-theme">🌙</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:12px;flex-wrap:wrap">
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn btn-icon btn-ghost" id="prev-month">◀</button>
+            <h2 id="month-title" style="font-size:20px;min-width:180px;text-align:center"></h2>
+            <button class="btn btn-icon btn-ghost" id="next-month">▶</button>
+          </div>
+          <button class="btn btn-primary btn-sm" id="today-btn">Bugun</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+    </main>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="bottom-nav-link"><span class="ico">🏠</span><span>Home</span></a>
+    <a href="tasks.html" class="bottom-nav-link"><span class="ico">✅</span><span>Tasks</span></a>
+    <a href="notes.html" class="bottom-nav-link"><span class="ico">📝</span><span>Notes</span></a>
+    <a href="shopping.html" class="bottom-nav-link"><span class="ico">🛒</span><span>Shop</span></a>
+    <a href="settings.html" class="bottom-nav-link"><span class="ico">⚙️</span><span>More</span></a>
+  </nav>
+
+  <script type="module">
+    import './js/app.js';
+    import { auth } from './js/auth.js';
+    import { data } from './js/dashboard.js';
+    import { applyTranslations, getLang } from './js/i18n.js';
+
+    applyTranslations();
+    if (!auth.getCurrentUser()) location.href = 'login.html';
+
+    let current = new Date();
+    current.setDate(1);
+
+    const months = {
+      uz: ['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentabr','Oktabr','Noyabr','Dekabr'],
+      en: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+      ru: ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],
+    };
+    const days = {
+      uz: ['Du','Se','Ch','Pa','Ju','Sh','Ya'],
+      en: ['Mo','Tu','We','Th','Fr','Sa','Su'],
+      ru: ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],
+    };
+
+    function render() {
+      const lang = getLang();
+      const year = current.getFullYear();
+      const month = current.getMonth();
+      document.getElementById('month-title').textContent = `${months[lang][month]} ${year}`;
+
+      const grid = document.getElementById('cal-grid');
+      grid.innerHTML = '';
+
+      // Day headers
+      days[lang].forEach(d => {
+        const h = document.createElement('div');
+        h.className = 'cal-day-header';
+        h.textContent = d;
+        grid.appendChild(h);
+      });
+
+      const firstDay = new Date(year, month, 1);
+      const startDow = (firstDay.getDay() + 6) % 7; // Mon = 0
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const prevDays = new Date(year, month, 0).getDate();
+
+      // Get tasks due dates
+      const taskDates = new Set(data.getTasks().filter(x => x.dueDate).map(x => x.dueDate));
+
+      // Previous month trailing days
+      for (let i = startDow - 1; i >= 0; i--) {
+        const d = prevDays - i;
+        const cell = document.createElement('div');
+        cell.className = 'cal-day other-month';
+        cell.innerHTML = `<div class="num">${d}</div>`;
+        grid.appendChild(cell);
+      }
+
+      // Current month
+      const today = new Date();
+      for (let d = 1; d <= daysInMonth; d++) {
+        const cell = document.createElement('div');
+        const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isToday = today.getFullYear() === year && today.getMonth() === month && today.getDate() === d;
+        cell.className = 'cal-day' + (isToday ? ' today' : '');
+        cell.innerHTML = `<div class="num">${d}</div>` +
+          (taskDates.has(iso) ? `<div class="dots"><div class="dot"></div></div>` : '');
+        cell.onclick = () => {
+          if (taskDates.has(iso)) location.href = 'tasks.html';
+        };
+        grid.appendChild(cell);
+      }
+
+      // Next month trailing
+      const total = startDow + daysInMonth;
+      const remaining = (7 - (total % 7)) % 7;
+      for (let d = 1; d <= remaining; d++) {
+        const cell = document.createElement('div');
+        cell.className = 'cal-day other-month';
+        cell.innerHTML = `<div class="num">${d}</div>`;
+        grid.appendChild(cell);
+      }
+    }
+
+    document.getElementById('prev-month').onclick = () => { current.setMonth(current.getMonth() - 1); render(); };
+    document.getElementById('next-month').onclick = () => { current.setMonth(current.getMonth() + 1); render(); };
+    document.getElementById('today-btn').onclick = () => { current = new Date(); current.setDate(1); render(); };
+
+    render();
+    document.addEventListener('lang:changed', render);
+  </script>
+  <script type="module">
+  import './js/app.js';
+  import { initCalendarPage } from './js/calendar.js';
+  initCalendarPage();
+</script>
+</body>
+</html>

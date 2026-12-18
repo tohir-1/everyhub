@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — EverydayHub</title>
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-card">
+      <h1>EverydayHub</h1>
+      <p class="sub" data-i18n="register">Ro'yxatdan o'tish</p>
+
+      <form id="register-form" class="auth-form" novalidate>
+        <div class="form-group">
+          <label class="label" for="reg-name">Ism</label>
+          <input type="text" id="reg-name" class="input" required autocomplete="name" placeholder="Ismingiz">
+        </div>
+
+        <div class="form-group">
+          <label class="label" for="reg-email">Email</label>
+          <input type="email" id="reg-email" class="input" required autocomplete="email" placeholder="you@example.com">
+        </div>
+
+        <div class="form-group">
+          <label class="label" for="reg-password">Parol</label>
+          <input type="password" id="reg-password" class="input" required minlength="6" autocomplete="new-password" placeholder="Kamida 6 belgi">
+          <div class="password-strength" id="pw-strength">
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="label" for="reg-confirm">Parolni tasdiqlash</label>
+          <input type="password" id="reg-confirm" class="input" required autocomplete="new-password" placeholder="Parolni qayta kiriting">
+        </div>
+
+        <div id="form-error" style="color:var(--danger);font-size:13px;display:none"></div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="submit-btn">
+          Ro'yxatdan o'tish
+        </button>
+      </form>
+
+      <p class="auth-link">
+        Akkauntingiz bormi? <a href="login.html">Kirish</a>
+      </p>
+      <p class="auth-link"><a href="index.html">← Home</a></p>
+    </div>
+  </div>
+
+  <script type="module">
+    import './js/app.js';
+    import { auth } from './js/auth.js';
+    import { toast } from './js/utils/toast.js';
+    import { applyTranslations } from './js/i18n.js';
+
+    applyTranslations();
+
+    const form = document.getElementById('register-form');
+    const nameInput = document.getElementById('reg-name');
+    const emailInput = document.getElementById('reg-email');
+    const pwInput = document.getElementById('reg-password');
+    const confirmInput = document.getElementById('reg-confirm');
+    const errorBox = document.getElementById('form-error');
+
+    // Password strength
+    pwInput.addEventListener('input', () => {
+      const v = pwInput.value;
+      let score = 0;
+      if (v.length >= 6) score++;
+      if (v.length >= 10) score++;
+      if (/[A-Z]/.test(v) && /[0-9]/.test(v)) score++;
+
+      document.querySelectorAll('#pw-strength .bar').forEach((b, i) => {
+        b.className = 'bar';
+        if (i < score) {
+          b.classList.add(score === 1 ? 'weak' : score === 2 ? 'medium' : 'strong');
+        }
+      });
+    });
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.style.display = 'block';
+      toast(msg, 'error');
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      errorBox.style.display = 'none';
+
+      // Inputlarni to'g'ridan-to'g'ri element orqali olamiz
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const password = pwInput.value;
+      const confirm = confirmInput.value;
+
+      // Validatsiya
+      if (!name) return showError('Ismingizni kiriting');
+      if (!email) return showError('Email kiriting');
+      if (password.length < 6) return showError('Parol kamida 6 belgi bo\'lishi kerak');
+      if (password !== confirm) return showError('Parollar mos kelmadi');
+
+      // Ro'yxatdan o'tish
+      try {
+        auth.register({ name, email, password });
+        toast('Ro\'yxatdan o\'tdingiz!', 'success');
+        setTimeout(() => {
+          location.href = 'dashboard.html';
+        }, 700);
+      } catch (err) {
+        showError(err.message || 'Xatolik yuz berdi');
+      }
+    });
+  </script>
+</body>
+</html>

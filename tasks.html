@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tasks — EverydayHub</title>
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo"><span>✨</span> EverydayHub</div>
+      <a href="dashboard.html" class="sidebar-link"><span class="ico">🏠</span> <span data-i18n="dashboard">Dashboard</span></a>
+      <a href="tasks.html" class="sidebar-link active"><span class="ico">✅</span> <span data-i18n="tasks">Vazifalar</span></a>
+      <a href="calendar.html" class="sidebar-link"><span class="ico">📅</span> <span data-i18n="calendar">Kalendar</span></a>
+      <a href="reminders.html" class="sidebar-link"><span class="ico">🔔</span> <span data-i18n="reminders">Eslatmalar</span></a>
+      <a href="notes.html" class="sidebar-link"><span class="ico">📝</span> <span data-i18n="notes">Qaydlar</span></a>
+      <a href="shopping.html" class="sidebar-link"><span class="ico">🛒</span> <span data-i18n="shopping">Xaridlar</span></a>
+      <a href="family.html" class="sidebar-link"><span class="ico">👨‍👩‍👧</span> <span data-i18n="family">Oila</span></a>
+      <a href="settings.html" class="sidebar-link"><span class="ico">⚙️</span> <span data-i18n="settings">Sozlamalar</span></a>
+      <div class="sidebar-footer">
+        <button class="btn btn-ghost btn-sm btn-block" data-action="logout">🚪 <span data-i18n="logout">Chiqish</span></button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="topbar">
+        <div style="display:flex;gap:12px;align-items:center">
+          <button class="btn btn-icon btn-ghost mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+          <h1 data-i18n="tasks">Vazifalar</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" id="add-btn">+ <span data-i18n="add_task">Vazifa qo'shish</span></button>
+          <select class="select" data-lang-switcher style="width:auto">
+            <option value="uz">🇺🇿</option>
+            <option value="en">🇬🇧</option>
+            <option value="ru">🇷🇺</option>
+          </select>
+          <button class="btn btn-icon btn-ghost" data-action="toggle-theme">🌙</button>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+          <div class="search-bar" style="flex:1;min-width:200px">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search" class="input" placeholder="Qidirish...">
+          </div>
+          <select id="filter-status" class="select" style="width:auto">
+            <option value="all" data-i18n="all">Hammasi</option>
+            <option value="todo" data-i18n="todo">Bajarilmagan</option>
+            <option value="done" data-i18n="done">Bajarilgan</option>
+          </select>
+          <select id="filter-category" class="select" style="width:auto">
+            <option value="all" data-i18n="all">Hammasi</option>
+            <option value="work" data-i18n="work">Ish</option>
+            <option value="study" data-i18n="study">O'qish</option>
+            <option value="personal" data-i18n="personal">Shaxsiy</option>
+            <option value="family_cat" data-i18n="family_cat">Oila</option>
+            <option value="sport" data-i18n="sport">Sport</option>
+            <option value="other" data-i18n="other">Boshqa</option>
+          </select>
+          <select id="sort" class="select" style="width:auto">
+            <option value="newest">Yangi</option>
+            <option value="priority">Prioritet</option>
+            <option value="due">Muddat</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="tasks-list" class="task-list"></div>
+    </main>
+  </div>
+
+  <!-- Task Modal -->
+  <div class="modal-overlay" id="task-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">Yangi vazifa</h3>
+        <button class="modal-close" data-close-modal>×</button>
+      </div>
+      <form id="task-form" class="modal-body">
+        <input type="hidden" id="task-id">
+        <div class="form-group">
+          <label class="label" data-i18n="title">Sarlavha</label>
+          <input type="text" id="task-title" class="input" required>
+        </div>
+        <div class="form-group">
+          <label class="label" data-i18n="description">Tavsif</label>
+          <textarea id="task-desc" class="textarea"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="label" data-i18n="category">Kategoriya</label>
+          <select id="task-category" class="select">
+            <option value="personal" data-i18n="personal">Shaxsiy</option>
+            <option value="work" data-i18n="work">Ish</option>
+            <option value="study" data-i18n="study">O'qish</option>
+            <option value="family_cat" data-i18n="family_cat">Oila</option>
+            <option value="sport" data-i18n="sport">Sport</option>
+            <option value="other" data-i18n="other">Boshqa</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="label" data-i18n="priority">Ustuvorlik</label>
+          <select id="task-priority" class="select">
+            <option value="high" data-i18n="high">Yuqori</option>
+            <option value="medium" selected data-i18n="medium">O'rta</option>
+            <option value="low" data-i18n="low">Past</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="label" data-i18n="due_date">Muddat</label>
+          <input type="date" id="task-due" class="input">
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal data-i18n="cancel">Bekor qilish</button>
+        <button class="btn btn-primary" id="save-task" data-i18n="save">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="bottom-nav-link"><span class="ico">🏠</span><span>Home</span></a>
+    <a href="tasks.html" class="bottom-nav-link active"><span class="ico">✅</span><span>Tasks</span></a>
+    <a href="notes.html" class="bottom-nav-link"><span class="ico">📝</span><span>Notes</span></a>
+    <a href="shopping.html" class="bottom-nav-link"><span class="ico">🛒</span><span>Shop</span></a>
+    <a href="settings.html" class="bottom-nav-link"><span class="ico">⚙️</span><span>More</span></a>
+  </nav>
+
+  <script type="module">
+    import './js/app.js';
+    import { auth } from './js/auth.js';
+    import { data } from './js/dashboard.js';
+    import { toast } from './js/utils/toast.js';
+    import { t, applyTranslations, getLang } from './js/i18n.js';
+    import { formatDate, isOverdue } from './js/utils/date.js';
+
+    applyTranslations();
+    if (!auth.getCurrentUser()) location.href = 'login.html';
+    document.querySelector('[data-lang-switcher]').value = getLang();
+
+    const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const listEl = document.getElementById('tasks-list');
+    const modal = document.getElementById('task-modal');
+    const form = document.getElementById('task-form');
+
+    let editingId = null;
+
+    function render() {
+      let tasks = data.getTasks();
+      const q = document.getElementById('search').value.toLowerCase().trim();
+      const fs = document.getElementById('filter-status').value;
+      const fc = document.getElementById('filter-category').value;
+      const sort = document.getElementById('sort').value;
+
+      if (q) tasks = tasks.filter(x =>
+        x.title.toLowerCase().includes(q) || (x.description || '').toLowerCase().includes(q));
+      if (fs !== 'all') tasks = tasks.filter(x => x.status === fs);
+      if (fc !== 'all') tasks = tasks.filter(x => x.category === fc);
+
+      if (sort === 'priority') {
+        const p = { high: 0, medium: 1, low: 2 };
+        tasks.sort((a, b) => (p[a.priority] || 1) - (p[b.priority] || 1));
+      } else if (sort === 'due') {
+        tasks.sort((a, b) => (a.dueDate || '9999') > (b.dueDate || '9999') ? 1 : -1);
+      }
+
+      if (!tasks.length) {
+        listEl.innerHTML = `<div class="empty-state"><span class="emoji">📋</span><h3>${t('no_data')}</h3><p>${t('empty_tasks')}</p></div>`;
+        return;
+      }
+
+      listEl.innerHTML = tasks.map(x => `
+        <div class="task-item ${x.status === 'done' ? 'done' : ''}" data-id="${x.id}">
+          <div class="task-checkbox ${x.status === 'done' ? 'checked' : ''}" data-toggle>${x.status === 'done' ? '✓' : ''}</div>
+          <div class="task-body">
+            <div class="task-title">${esc(x.title)}</div>
+            ${x.description ? `<div class="task-desc">${esc(x.description)}</div>` : ''}
+            <div class="task-meta">
+              <span class="badge ${x.priority}">${t(x.priority)}</span>
+              <span class="badge">${t(x.category)}</span>
+              ${x.dueDate ? `<span class="badge ${isOverdue(x.dueDate) && x.status !== 'done' ? 'overdue' : ''}">📅 ${formatDate(x.dueDate, getLang())}</span>` : ''}
+            </div>
+          </div>
+          <div class="task-actions">
+            <button class="btn btn-icon btn-ghost btn-sm" data-edit title="Edit">✏️</button>
+            <button class="btn btn-icon btn-ghost btn-sm" data-delete title="Delete">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openModal(task = null) {
+      editingId = task?.id || null;
+      document.getElementById('modal-title').textContent = task ? 'Tahrirlash' : 'Yangi vazifa';
+      document.getElementById('task-title').value = task?.title || '';
+      document.getElementById('task-desc').value = task?.description || '';
+      document.getElementById('task-category').value = task?.category || 'personal';
+      document.getElementById('task-priority').value = task?.priority || 'medium';
+      document.getElementById('task-due').value = task?.dueDate || '';
+      modal.classList.add('open');
+    }
+
+    document.getElementById('add-btn').onclick = () => openModal();
+
+    document.querySelectorAll('[data-close-modal]').forEach(b => b.onclick = () => modal.classList.remove('open'));
+    modal.onclick = e => { if (e.target === modal) modal.classList.remove('open'); };
+
+    document.getElementById('save-task').onclick = () => {
+      const payload = {
+        title: document.getElementById('task-title').value.trim(),
+        description: document.getElementById('task-desc').value.trim(),
+        category: document.getElementById('task-category').value,
+        priority: document.getElementById('task-priority').value,
+        dueDate: document.getElementById('task-due').value,
+      };
+      if (!payload.title) return toast('Sarlavha kiriting', 'warning');
+
+      if (editingId) {
+        data.updateTask(editingId, payload);
+        toast(t('updated'), 'success');
+      } else {
+        data.addTask(payload);
+        toast(t('created'), 'success');
+      }
+      modal.classList.remove('open');
+      render();
+    };
+
+    listEl.onclick = e => {
+      const item = e.target.closest('[data-id]');
+      if (!item) return;
+      const id = item.dataset.id;
+
+      if (e.target.closest('[data-toggle]')) {
+        data.toggleTask(id);
+        render();
+      } else if (e.target.closest('[data-edit]')) {
+        const task = data.getTasks().find(x => x.id === id);
+        openModal(task);
+      } else if (e.target.closest('[data-delete]')) {
+        if (confirm(t('confirm_delete'))) {
+          data.deleteTask(id);
+          toast(t('deleted'), 'info');
+          render();
+        }
+      }
+    };
+
+    ['search', 'filter-status', 'filter-category', 'sort'].forEach(id => {
+      document.getElementById(id).addEventListener('input', render);
+    });
+
+    render();
+  </script>
+  <script type="module">
+  import './js/app.js';
+  import { initTasksPage } from './js/tasks.js';
+  initTasksPage();
+</script>
+</body>
+</html>
